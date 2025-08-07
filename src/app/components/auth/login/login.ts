@@ -54,7 +54,7 @@ export class LoginComponent {
         this.snackBar.open('Login successful!', 'Close', {
           duration: 3000,
           horizontalPosition: 'center',
-          verticalPosition: 'top'
+          verticalPosition: 'bottom'
         });
         
         this.router.navigate(['/chat']);
@@ -73,7 +73,7 @@ export class LoginComponent {
         this.snackBar.open(errorMessage, 'Close', {
           duration: 5000,
           horizontalPosition: 'center',
-          verticalPosition: 'top'
+          verticalPosition: 'bottom'
         });
       } finally {
         this.isLoading.set(false);
@@ -90,7 +90,7 @@ export class LoginComponent {
       this.snackBar.open('Google login successful!', 'Close', {
         duration: 3000,
         horizontalPosition: 'center',
-        verticalPosition: 'top'
+        verticalPosition: 'bottom'
       });
       
       this.router.navigate(['/chat']);
@@ -107,7 +107,7 @@ export class LoginComponent {
       this.snackBar.open(errorMessage, 'Close', {
         duration: 5000,
         horizontalPosition: 'center',
-        verticalPosition: 'top'
+        verticalPosition: 'bottom'
       });
     } finally {
       this.isLoading.set(false);

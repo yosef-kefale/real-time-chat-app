@@ -238,6 +238,40 @@
   display: flex;
   gap: 8px;
   align-items: center;
+
+  .call-buttons {
+    display: flex;
+    gap: 4px;
+
+    .call-button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+
+      &.audio-call {
+        color: #4caf50;
+        
+        &:hover {
+          background-color: rgba(76, 175, 80, 0.1);
+        }
+      }
+
+      &.video-call {
+        color: #2196f3;
+        
+        &:hover {
+          background-color: rgba(33, 150, 243, 0.1);
+        }
+      }
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
 }
 
 .notification-button-container {

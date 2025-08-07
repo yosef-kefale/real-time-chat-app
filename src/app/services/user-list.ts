@@ -25,8 +25,10 @@ export class UserListService {
   // Get all users except current user
   getAllUsers(): Observable<User[]> {
     const currentUser = this.authService.getCurrentUser();
+    console.log('UserListService: getAllUsers called, currentUser:', currentUser);
     
     if (!currentUser) {
+      console.log('UserListService: No current user, returning empty array');
       return new Observable(observer => observer.next([]));
     }
 
@@ -34,11 +36,15 @@ export class UserListService {
     const q = query(usersRef);
 
     return new Observable(observer => {
+      console.log('UserListService: Starting Firestore query...');
+      
       const unsubscribe = onSnapshot(q, (snapshot) => {
+        console.log('UserListService: Firestore snapshot received, size:', snapshot.size);
         const users: User[] = [];
         
         snapshot.forEach(doc => {
           const data = doc.data();
+          console.log('UserListService: Processing user document:', { id: doc.id, data });
           
           // Filter out current user in the code instead of query
           if (data['uid'] !== currentUser.uid) {
@@ -51,9 +57,12 @@ export class UserListService {
               lastSeen: data['lastSeen']?.toDate(),
               isTyping: false
             });
+          } else {
+            console.log('UserListService: Skipping current user:', data['displayName']);
           }
         });
         
+        console.log('UserListService: Final users array:', users);
         this.users.set(users);
         observer.next(users);
       }, (error) => {

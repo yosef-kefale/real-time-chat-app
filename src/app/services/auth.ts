@@ -60,6 +60,7 @@ export class AuthService {
 
   async login(email: string, password: string): Promise<void> {
     try {
+      console.log('Attempting login with email:', email);
       await signInWithEmailAndPassword(this.auth, email, password);
       
       // Wait for the auth state to be updated

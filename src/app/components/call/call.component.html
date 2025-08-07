@@ -1,0 +1,130 @@
+<div class="call-container" *ngIf="isInCall()">
+  <div class="call-overlay">
+    <div class="call-content">
+      <!-- Call Header -->
+      <div class="call-header">
+        <div class="call-info">
+          <h3>{{ currentCall()?.type === 'video' ? 'Video Call' : 'Audio Call' }}</h3>
+          <p>{{ isCaller() ? currentCall()?.receiverName : currentCall()?.callerName }}</p>
+          <span class="call-duration">{{ formatCallDuration(callDuration()) }}</span>
+        </div>
+      </div>
+
+      <!-- Video Streams -->
+      <div class="video-container" *ngIf="currentCall()?.type === 'video'">
+        <!-- Remote Video -->
+        <div class="remote-video">
+          <video 
+            #remoteVideo 
+            [srcObject]="remoteStream()" 
+            autoplay 
+            playsinline
+            *ngIf="remoteStream()">
+          </video>
+          <div class="no-video" *ngIf="!remoteStream()">
+            <mat-icon>videocam_off</mat-icon>
+            <p>Waiting for video...</p>
+          </div>
+        </div>
+
+        <!-- Local Video -->
+        <div class="local-video">
+          <video 
+            #localVideo 
+            [srcObject]="localStream()" 
+            autoplay 
+            playsinline
+            muted
+            *ngIf="localStream() && isVideoEnabled()">
+          </video>
+          <div class="no-video" *ngIf="!localStream() || !isVideoEnabled()">
+            <mat-icon>videocam_off</mat-icon>
+            <p>Camera off</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Call Interface -->
+      <div class="audio-container" *ngIf="currentCall()?.type === 'audio'">
+        <div class="audio-avatar">
+          <mat-icon class="avatar-icon">person</mat-icon>
+          <p>{{ isCaller() ? currentCall()?.receiverName : currentCall()?.callerName }}</p>
+        </div>
+      </div>
+
+      <!-- Call Controls -->
+      <div class="call-controls">
+        <!-- Mute Button -->
+        <button 
+          mat-fab 
+          [color]="isMuted() ? 'warn' : 'primary'"
+          (click)="toggleMute()"
+          class="control-button">
+          <mat-icon>{{ isMuted() ? 'mic_off' : 'mic' }}</mat-icon>
+        </button>
+
+        <!-- Video Toggle (only for video calls) -->
+        <button 
+          mat-fab 
+          [color]="isVideoEnabled() ? 'primary' : 'warn'"
+          (click)="toggleVideo()"
+          class="control-button"
+          *ngIf="currentCall()?.type === 'video'">
+          <mat-icon>{{ isVideoEnabled() ? 'videocam' : 'videocam_off' }}</mat-icon>
+        </button>
+
+        <!-- Screen Share (only for video calls) -->
+        <button 
+          mat-fab 
+          [color]="isScreenSharing() ? 'accent' : 'primary'"
+          (click)="toggleScreenSharing()"
+          class="control-button"
+          *ngIf="currentCall()?.type === 'video'">
+          <mat-icon>{{ isScreenSharing() ? 'stop_screen_share' : 'screen_share' }}</mat-icon>
+        </button>
+
+        <!-- End Call Button -->
+        <button 
+          mat-fab 
+          color="warn"
+          (click)="endCall()"
+          class="control-button end-call">
+          <mat-icon>call_end</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Incoming Call Notifications -->
+<div class="incoming-calls" *ngIf="incomingCalls().length > 0">
+  <div class="incoming-call" *ngFor="let call of incomingCalls()">
+    <mat-card class="call-card">
+      <mat-card-content>
+        <div class="call-info">
+          <mat-icon class="call-icon">{{ call.type === 'video' ? 'videocam' : 'call' }}</mat-icon>
+          <div class="call-details">
+            <h4>{{ call.callerName }}</h4>
+            <p>{{ call.type === 'video' ? 'Incoming video call' : 'Incoming audio call' }}</p>
+          </div>
+        </div>
+        <div class="call-actions">
+          <button 
+            mat-fab 
+            color="primary"
+            (click)="answerCall(call)"
+            class="action-button">
+            <mat-icon>call</mat-icon>
+          </button>
+          <button 
+            mat-fab 
+            color="warn"
+            (click)="rejectCall(call)"
+            class="action-button">
+            <mat-icon>call_end</mat-icon>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div> 

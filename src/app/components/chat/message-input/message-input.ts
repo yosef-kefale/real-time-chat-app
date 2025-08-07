@@ -109,7 +109,9 @@ export class MessageInputComponent implements OnInit, OnDestroy {
       } catch (error) {
         console.error('Error sending message:', error);
         this.snackBar.open('Failed to send message. Please try again.', 'Close', {
-          duration: 3000
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
         });
       } finally {
         this.isSending.set(false);
@@ -121,15 +123,19 @@ export class MessageInputComponent implements OnInit, OnDestroy {
     const file = event.target.files[0];
     if (file) {
       if (file.size > 10 * 1024 * 1024) { // 10MB limit
-        this.snackBar.open('File size must be less than 10MB', 'Close', {
-          duration: 3000
-        });
+              this.snackBar.open('File size must be less than 10MB', 'Close', {
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
         return;
       }
       
       this.selectedFile = file;
       this.snackBar.open(`File selected: ${file.name}`, 'Close', {
-        duration: 2000
+        duration: 2000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
       });
     }
   }
@@ -162,9 +168,11 @@ export class MessageInputComponent implements OnInit, OnDestroy {
       this.selectedFile = null;
     } catch (error) {
       console.error('Error sending file:', error);
-      this.snackBar.open('Failed to send file. Please try again.', 'Close', {
-        duration: 3000
-      });
+              this.snackBar.open('Failed to send file. Please try again.', 'Close', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
     } finally {
       this.isSending.set(false);
     }

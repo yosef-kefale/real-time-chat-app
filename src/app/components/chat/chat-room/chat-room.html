@@ -69,6 +69,23 @@
           <div class="room-type">{{ currentRoom()!.type === 'direct' ? 'Direct Message' : 'Group Chat' }}</div>
         </div>
         <div class="header-actions">
+          <!-- Call buttons (only for direct messages) -->
+          <div *ngIf="currentRoom()!.type === 'direct'" class="call-buttons">
+            <button 
+              mat-icon-button 
+              matTooltip="Audio call"
+              (click)="startAudioCall()"
+              class="call-button audio-call">
+              <mat-icon>call</mat-icon>
+            </button>
+            <button 
+              mat-icon-button 
+              matTooltip="Video call"
+              (click)="startVideoCall()"
+              class="call-button video-call">
+              <mat-icon>videocam</mat-icon>
+            </button>
+          </div>
           <button mat-icon-button matTooltip="Room settings">
             <mat-icon>settings</mat-icon>
           </button>
@@ -106,3 +123,6 @@
     </ng-template>
   </mat-sidenav-content>
 </mat-sidenav-container>
+
+<!-- Call Component -->
+<app-call></app-call>

@@ -14,11 +14,13 @@ import { AuthService } from '../../../services/auth';
 import { ChatService } from '../../../services/chat';
 import { NotificationService } from '../../../services/notification';
 import { UserListService } from '../../../services/user-list';
+import { CallService } from '../../../services/call';
 import { User } from '../../../models/user.model';
 import { ChatRoom } from '../../../models/message.model';
 import { MessageListComponent } from '../message-list/message-list';
 import { MessageInputComponent } from '../message-input/message-input';
 import { UserSelectionDialogComponent } from '../user-selection-dialog/user-selection-dialog';
+import { CallComponent } from '../../call/call.component';
 
 @Component({
   selector: 'app-chat-room',
@@ -34,7 +36,8 @@ import { UserSelectionDialogComponent } from '../user-selection-dialog/user-sele
     MatTooltipModule,
     MatDialogModule,
     MessageListComponent,
-    MessageInputComponent
+    MessageInputComponent,
+    CallComponent
   ],
   templateUrl: './chat-room.html',
   styleUrl: './chat-room.scss'
@@ -54,6 +57,7 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
     private chatService: ChatService,
     private notificationService: NotificationService,
     private userListService: UserListService,
+    private callService: CallService,
     private router: Router,
     private snackBar: MatSnackBar,
     private dialog: MatDialog
@@ -116,6 +120,13 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
     } else {
       this.currentUser.set(user);
       
+      // Initialize user list for display names and calls
+      const usersSub = this.userListService.getAllUsers().subscribe(users => {
+        console.log('ChatRoomComponent: User list initialized with', users.length, 'users');
+        console.log('ChatRoomComponent: Users:', users);
+      });
+      this.subscriptions.push(usersSub);
+      
       // Load user's chat rooms
       const roomsSub = this.chatService.getUserChatRooms().subscribe(rooms => {
         this.chatRooms.set(rooms);
@@ -176,7 +187,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
   private checkOnlineStatus(): void {
     window.addEventListener('online', () => {
       this.isOnline.set(true);
-      this.snackBar.open('You are back online!', 'Close', { duration: 3000 });
+      this.snackBar.open('You are back online!', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
       if (!this.isDemoMode()) {
         this.chatService.processMessageQueue();
       }
@@ -184,7 +199,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
 
     window.addEventListener('offline', () => {
       this.isOnline.set(false);
-      this.snackBar.open('You are offline. Messages will be queued.', 'Close', { duration: 5000 });
+      this.snackBar.open('You are offline. Messages will be queued.', 'Close', { 
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
     });
   }
 
@@ -197,7 +216,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
 
   async createNewRoom(): Promise<void> {
     if (this.isDemoMode()) {
-      this.snackBar.open('Demo mode: Room creation requires authentication', 'Close', { duration: 3000 });
+      this.snackBar.open('Demo mode: Room creation requires authentication', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
       return;
     }
 
@@ -208,31 +231,50 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
       if (!roomName) return;
 
       const roomId = await this.chatService.createChatRoom(roomName, [], 'group');
-      this.snackBar.open('Room created successfully!', 'Close', { duration: 3000 });
+      this.snackBar.open('Room created successfully!', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
       
       // Refresh chat rooms
       this.initializeChat();
-      this.snackBar.open('Room created successfully!', 'Close', { duration: 3000 });
     } catch (error) {
       console.error('Error creating room:', error);
-      this.snackBar.open('Failed to create room. Please try again.', 'Close', { duration: 5000 });
+      this.snackBar.open('Failed to create room. Please try again.', 'Close', { 
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
     }
   }
 
   async logout(): Promise<void> {
     if (this.isDemoMode()) {
       this.router.navigate(['/login']);
-      this.snackBar.open('Demo mode ended. Please log in to continue.', 'Close', { duration: 3000 });
+      this.snackBar.open('Demo mode ended. Please log in to continue.', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
       return;
     }
 
     try {
       await this.authService.logout();
       this.router.navigate(['/login']);
-      this.snackBar.open('Logged out successfully!', 'Close', { duration: 3000 });
+      this.snackBar.open('Logged out successfully!', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
     } catch (error) {
       console.error('Logout error:', error);
-      this.snackBar.open('Logout failed. Please try again.', 'Close', { duration: 5000 });
+      this.snackBar.open('Logout failed. Please try again.', 'Close', { 
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
     }
   }
 
@@ -290,7 +332,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
 
   async startDirectMessage(): Promise<void> {
     if (this.isDemoMode()) {
-      this.snackBar.open('Demo mode: Direct messaging requires authentication', 'Close', { duration: 3000 });
+      this.snackBar.open('Demo mode: Direct messaging requires authentication', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
       return;
     }
 
@@ -299,7 +345,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
       const users = await firstValueFrom(this.userListService.getAllUsers());
       
       if (!users || users.length === 0) {
-        this.snackBar.open('No other users found', 'Close', { duration: 3000 });
+        this.snackBar.open('No other users found', 'Close', { 
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
         return;
       }
 
@@ -319,7 +369,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
       });
     } catch (error) {
       console.error('Error starting direct message:', error);
-      this.snackBar.open('Failed to start direct message', 'Close', { duration: 3000 });
+      this.snackBar.open('Failed to start direct message', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
     }
   }
 
@@ -329,15 +383,142 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
       const roomName = `DM: ${selectedUser.displayName}`;
       const roomId = await this.chatService.createChatRoom(roomName, [selectedUser.uid], 'direct');
       
-      this.snackBar.open(`Direct message created with ${selectedUser.displayName}!`, 'Close', { duration: 3000 });
+      this.snackBar.open(`Direct message created with ${selectedUser.displayName}!`, 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
       
       // Refresh chat rooms
       this.initializeChat();
     } catch (error) {
       console.error('Error creating direct message room:', error);
-      this.snackBar.open('Failed to create direct message room', 'Close', { duration: 3000 });
+      this.snackBar.open('Failed to create direct message room', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
     }
   }
 
+  // Call methods
+  async startAudioCall(): Promise<void> {
+    console.log('startAudioCall method called');
+    
+    if (this.isDemoMode()) {
+      this.snackBar.open('Demo mode: Calls require authentication', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+      return;
+    }
 
+    const room = this.currentRoom();
+    console.log('startAudioCall: Current room:', room);
+    
+    if (!room || room.type !== 'direct') {
+      console.log('startAudioCall: Not a direct message room');
+      return;
+    }
+
+    // Get the other participant
+    const otherParticipantId = room.participants.find(p => p !== this.currentUser()?.uid);
+    console.log('startAudioCall: Other participant ID:', otherParticipantId);
+    
+    if (!otherParticipantId) {
+      console.log('startAudioCall: No other participant found');
+      return;
+    }
+
+    // Get user details
+    const users = this.userListService.getUsersSignal()();
+    console.log('startAudioCall: Available users:', users);
+    
+    const otherUser = users.find(u => u.uid === otherParticipantId);
+    console.log('startAudioCall: Found other user:', otherUser);
+    
+    if (!otherUser) {
+      console.log('startAudioCall: Other user not found in user list');
+      this.snackBar.open('User not found. Please try again.', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+      return;
+    }
+
+    try {
+      console.log('startAudioCall: Calling callService.startCall...');
+      await this.callService.startCall(otherUser.uid, otherUser.displayName, 'audio');
+      console.log('startAudioCall: Call started successfully');
+    } catch (error) {
+      console.error('startAudioCall: Error starting audio call:', error);
+      this.snackBar.open('Failed to start audio call', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+    }
+  }
+
+  async startVideoCall(): Promise<void> {
+    console.log('startVideoCall method called');
+    
+    if (this.isDemoMode()) {
+      this.snackBar.open('Demo mode: Calls require authentication', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+      return;
+    }
+
+    const room = this.currentRoom();
+    console.log('startVideoCall: Current room:', room);
+    
+    if (!room || room.type !== 'direct') {
+      console.log('startVideoCall: Not a direct message room');
+      return;
+    }
+
+    // Get the other participant
+    const otherParticipantId = room.participants.find(p => p !== this.currentUser()?.uid);
+    console.log('startVideoCall: Other participant ID:', otherParticipantId);
+    
+    if (!otherParticipantId) {
+      console.log('startVideoCall: No other participant found');
+      return;
+    }
+
+    // Get user details
+    const users = this.userListService.getUsersSignal()();
+    console.log('startVideoCall: Available users:', users);
+    
+    const otherUser = users.find(u => u.uid === otherParticipantId);
+    console.log('startVideoCall: Found other user:', otherUser);
+    
+    if (!otherUser) {
+      console.log('startVideoCall: Other user not found in user list');
+      this.snackBar.open('User not found. Please try again.', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+      return;
+    }
+
+    try {
+      console.log('startVideoCall: Calling callService.startCall...');
+      await this.callService.startCall(otherUser.uid, otherUser.displayName, 'video');
+      console.log('startVideoCall: Call started successfully');
+    } catch (error) {
+      console.error('startVideoCall: Error starting video call:', error);
+      this.snackBar.open('Failed to start video call', 'Close', { 
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+    }
+  }
 }
