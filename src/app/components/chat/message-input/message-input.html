@@ -1,0 +1,70 @@
+<div class="message-input-container">
+  <form [formGroup]="messageForm" (ngSubmit)="onSubmit()" class="message-form">
+    <!-- Selected file display -->
+    <div *ngIf="selectedFile" class="selected-file">
+      <mat-icon>attach_file</mat-icon>
+      <span class="file-name">{{ getSelectedFileName() }}</span>
+      <span class="file-size">({{ getFileSize() }})</span>
+      <button type="button" mat-icon-button (click)="removeSelectedFile()" matTooltip="Remove file">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="input-row">
+      <!-- File upload button -->
+      <button type="button" mat-icon-button (click)="fileInput.click()" matTooltip="Attach file">
+        <mat-icon>attach_file</mat-icon>
+      </button>
+      <input 
+        #fileInput 
+        type="file" 
+        (change)="onFileSelected($event)" 
+        style="display: none"
+        accept="image/*,.pdf,.doc,.docx,.txt"
+      >
+
+      <!-- Emoji picker -->
+      <button type="button" mat-icon-button [matMenuTriggerFor]="emojiMenu" matTooltip="Add emoji">
+        <mat-icon>emoji_emotions</mat-icon>
+      </button>
+      <mat-menu #emojiMenu="matMenu" class="emoji-menu">
+        <div class="emoji-grid">
+          <button 
+            *ngFor="let emoji of ['😀', '😂', '😍', '😎', '👍', '❤️', '🎉', '🔥', '😊', '🤔', '👏', '🙏']"
+            type="button"
+            mat-menu-item 
+            (click)="sendEmoji(emoji)"
+            class="emoji-button"
+          >
+            {{ emoji }}
+          </button>
+        </div>
+      </mat-menu>
+
+      <!-- Message input field -->
+      <mat-form-field appearance="outline" class="message-field">
+        <input 
+          matInput 
+          formControlName="message" 
+          placeholder="Type a message..."
+          (keypress)="onKeyPress($event)"
+          maxlength="1000"
+        >
+        <mat-hint align="end">{{ messageForm.get('message')?.value?.length || 0 }}/1000</mat-hint>
+      </mat-form-field>
+
+      <!-- Send button -->
+      <button 
+        type="submit" 
+        mat-fab 
+        color="primary" 
+        [disabled]="messageForm.invalid || isSending()"
+        matTooltip="Send message"
+        class="send-button"
+      >
+        <mat-icon *ngIf="isSending()" class="spinner">hourglass_empty</mat-icon>
+        <mat-icon *ngIf="!isSending()">send</mat-icon>
+      </button>
+    </div>
+  </form>
+</div>

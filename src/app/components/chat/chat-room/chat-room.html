@@ -1,0 +1,108 @@
+<mat-sidenav-container class="chat-container">
+  <!-- Demo mode banner -->
+  <div *ngIf="isDemoMode()" class="demo-banner">
+    <mat-icon>info</mat-icon>
+    <span>Demo Mode - Some features are limited. <a (click)="goToLogin()">Log in</a> for full functionality.</span>
+  </div>
+
+  <!-- Sidebar with chat rooms -->
+  <mat-sidenav mode="side" opened class="chat-sidenav">
+    <div class="sidebar-header">
+      <h2>Chat Rooms</h2>
+      <div class="header-actions">
+        <button mat-icon-button (click)="startDirectMessage()" matTooltip="Start direct message">
+          <mat-icon>person_add</mat-icon>
+        </button>
+        <button mat-icon-button (click)="createNewRoom()" matTooltip="Create new room">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="rooms-list">
+      <div 
+        *ngFor="let room of chatRooms()" 
+        class="room-item"
+        [class.active]="isCurrentRoom(room)"
+        (click)="selectRoom(room)"
+      >
+        <div class="room-info">
+          <div class="room-name">{{ getRoomDisplayName(room) }}</div>
+          <div class="room-preview">{{ getLastMessagePreview(room) }}</div>
+          <div class="room-time">{{ getLastActivityTime(room) }}</div>
+        </div>
+        <div *ngIf="getUnreadCountForRoom(room) > 0" class="unread-badge">
+          {{ getUnreadCountForRoom(room) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">
+          <img *ngIf="currentUser()?.photoURL" [src]="currentUser()?.photoURL" [alt]="currentUser()?.displayName">
+          <div *ngIf="!currentUser()?.photoURL" class="avatar-placeholder">
+            {{ currentUser()?.displayName?.charAt(0)?.toUpperCase() }}
+          </div>
+        </div>
+        <div class="user-details">
+          <div class="user-name">{{ currentUser()?.displayName }}</div>
+          <div class="user-status" [class.online]="isOnline()">
+            {{ isOnline() ? 'Online' : 'Offline' }}
+            <span *ngIf="isDemoMode()" class="demo-indicator">(Demo)</span>
+          </div>
+        </div>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Logout">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <!-- Main chat area -->
+  <mat-sidenav-content class="chat-content">
+    <div *ngIf="currentRoom(); else noRoomSelected" class="chat-main">
+      <!-- Chat header -->
+      <div class="chat-header">
+        <div class="room-header">
+          <h3>{{ getRoomDisplayName(currentRoom()!) }}</h3>
+          <div class="room-type">{{ currentRoom()!.type === 'direct' ? 'Direct Message' : 'Group Chat' }}</div>
+        </div>
+        <div class="header-actions">
+          <button mat-icon-button matTooltip="Room settings">
+            <mat-icon>settings</mat-icon>
+          </button>
+          <div class="notification-button-container">
+            <button mat-icon-button matTooltip="Notifications">
+              <mat-icon>notifications</mat-icon>
+            </button>
+            <span *ngIf="unreadCount() > 0" class="notification-badge">{{ unreadCount() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages area -->
+      <div class="messages-container">
+        <app-message-list [roomId]="currentRoom()!.id"></app-message-list>
+      </div>
+
+      <!-- Message input -->
+      <div class="message-input-container">
+        <app-message-input [roomId]="currentRoom()!.id"></app-message-input>
+      </div>
+    </div>
+
+    <!-- No room selected state -->
+    <ng-template #noRoomSelected>
+      <div class="no-room-selected">
+        <mat-icon class="welcome-icon">chat</mat-icon>
+        <h2>Welcome to Real-Time Chat</h2>
+        <p>Select a chat room from the sidebar to start messaging</p>
+        <button mat-raised-button color="primary" (click)="createNewRoom()">
+          <mat-icon>add</mat-icon>
+          Create New Room
+        </button>
+      </div>
+    </ng-template>
+  </mat-sidenav-content>
+</mat-sidenav-container>

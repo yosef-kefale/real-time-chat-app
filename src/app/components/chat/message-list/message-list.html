@@ -1,0 +1,86 @@
+<div class="messages-list">
+  <div 
+    *ngFor="let message of messages()" 
+    class="message-item"
+    [class.own-message]="isOwnMessage(message)"
+  >
+    <div class="message-content">
+      <div class="message-header">
+        <div class="sender-info">
+          <div class="sender-avatar">
+            <img *ngIf="message.senderPhotoURL" [src]="message.senderPhotoURL" [alt]="message.senderName">
+            <div *ngIf="!message.senderPhotoURL" class="avatar-placeholder">
+              {{ message.senderName.charAt(0).toUpperCase() }}
+            </div>
+          </div>
+          <div class="sender-details">
+            <div class="sender-name">{{ message.senderName }}</div>
+            <div class="message-time">{{ getMessageTime(message) }}</div>
+          </div>
+        </div>
+        
+        <div class="message-actions" *ngIf="isOwnMessage(message)">
+          <button mat-icon-button [matMenuTriggerFor]="messageMenu" matTooltip="Message options">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #messageMenu="matMenu">
+            <button mat-menu-item (click)="editMessage(message)">
+              <mat-icon>edit</mat-icon>
+              <span>Edit</span>
+            </button>
+            <button mat-menu-item (click)="deleteMessage(message.id)">
+              <mat-icon>delete</mat-icon>
+              <span>Delete</span>
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+
+      <div class="message-body">
+        <div class="message-type-icon">
+          <mat-icon>{{ getMessageTypeIcon(message) }}</mat-icon>
+        </div>
+        
+        <div class="message-text">
+          <span *ngIf="message.isEdited" class="edited-indicator">(edited)</span>
+          {{ message.content }}
+        </div>
+
+        <!-- File attachment -->
+        <div *ngIf="message.fileUrl" class="file-attachment">
+          <mat-icon>attach_file</mat-icon>
+          <a [href]="message.fileUrl" target="_blank" class="file-link">
+            {{ message.fileName || 'Download file' }}
+          </a>
+          <span *ngIf="message.fileSize" class="file-size">
+            ({{ (message.fileSize / 1024).toFixed(1) }} KB)
+          </span>
+        </div>
+      </div>
+
+      <!-- Message reactions -->
+      <div *ngIf="message.reactions && message.reactions.length > 0" class="message-reactions">
+        <button 
+          *ngFor="let reaction of message.reactions"
+          mat-mini-fab 
+          [class.reacted]="hasUserReacted(message.reactions, reaction.emoji)"
+          (click)="addReaction(message.id, reaction.emoji)"
+          class="reaction-button"
+        >
+          <span class="reaction-emoji">{{ reaction.emoji }}</span>
+          <span class="reaction-count">{{ reaction.userIds.length }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typing indicator -->
+  <div *ngIf="typingUsers().length > 0" class="typing-indicator">
+    <div class="typing-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <span class="typing-text">{{ typingUsers().length === 1 ? 'Someone is typing...' : 'Multiple people are typing...' }}</span>
+  </div>
+</div>
